@@ -69,14 +69,14 @@ insert into privado.enigma_portas (n, tipo, titulo, texto, dados, certas, casas)
 :como1
 select public.enigma_ligar(true);
 select public.enigma_ligar(true);
-select teste.falha($$select public.enigma_responder(1, 'Porta Um')$$, 'already hold the key');
+select teste.confere(public.enigma_responder(1, '')->>'espera' = '0', 'o dono pode responder como qualquer membro');
 :anon
 select teste.confere((public.enigma_estado()->>'ligado')::boolean and public.enigma_estado()->>'rodada' = '1', 'ligar duas vezes conta uma rodada só');
 select teste.confere(jsonb_array_length(public.enigma_estado()->'etapas') = 4 and public.enigma_estado()#>>'{atual,n}' = '1', 'visitante vê quantas portas são e a da vez');
 select teste.confere(public.enigma_estado()::text !~ 'certas|quase|resumo|\$2|Segunda|Terceira|Quarta', 'nada das respostas nem das próximas portas sai daqui');
 select teste.confere(public.enigma_estado()->>'acesso' = 'visitante', 'sem login é visitante');
 :como1
-select teste.confere(public.enigma_estado()->>'acesso' = 'dono', 'o dono passa');
+select teste.confere(public.enigma_estado()->>'acesso' = 'membro', 'o dono fica do lado de fora com os outros');
 :como2
 select teste.confere(public.enigma_estado()->>'acesso' = 'membro', 'a staff fica do lado de fora com os outros');
 :como6
@@ -199,5 +199,12 @@ select teste.falha($$select public.enigma_assinar('Caio')$$, 'Only whoever opene
 select teste.confere(teste.disse(1, 'porta um', 'certo') = 'false', 'desligado não responde');
 :super
 select teste.confere((select count(*) from public.conquistas where titulo = 'Cicada 3301') = 1, 'sem vencedor, sem prêmio');
+
+-- ------------------------------------------------------------ o dono também abre porta
+:como1
+select public.enigma_ligar(true);
+select teste.confere(teste.disse(1, 'Porta Um', 'certo') = 'true', 'o dono abre porta como qualquer membro');
+select teste.confere(public.enigma_estado()#>>'{atual,n}' = '2', 'e a porta seguinte aparece');
+select public.enigma_ligar(false);
 
 \echo 'Rayo enigma: todos os testes do banco passaram.'

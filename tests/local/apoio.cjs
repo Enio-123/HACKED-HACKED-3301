@@ -89,6 +89,17 @@ function igual(atual, esperado, oque) {
   if (JSON.stringify(atual) !== JSON.stringify(esperado)) throw new Error(`${oque}: esperado ${JSON.stringify(esperado)}, veio ${JSON.stringify(atual)}`);
 }
 
+/** As listas recarregam depois do aviso na tela: espera até 5 segundos pelo valor. */
+async function ateIgual(ler, esperado, oque) {
+  const limite = Date.now() + 5000;
+  let atual = await ler();
+  while (JSON.stringify(atual) !== JSON.stringify(esperado) && Date.now() < limite) {
+    await new Promise((ok) => setTimeout(ok, 100));
+    atual = await ler();
+  }
+  igual(atual, esperado, oque);
+}
+
 const passo = (nome, fn) => passos.push({ nome, fn });
 
 async function subirServidor() {
@@ -143,4 +154,4 @@ async function rodar({ depoisDoBanco } = {}) {
   process.exit(ok ? 0 : 1);
 }
 
-module.exports = { BASE, CELULAR, PC, ENTREGA, SAIDA, conta, partesSP, novoContexto, novaPagina, abrir, foto, toast, ausente, entrar, igual, passo, rodar };
+module.exports = { BASE, CELULAR, PC, ENTREGA, SAIDA, conta, partesSP, novoContexto, novaPagina, abrir, foto, toast, ausente, entrar, igual, ateIgual, passo, rodar };
