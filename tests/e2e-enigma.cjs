@@ -1,8 +1,8 @@
-// Teste de ponta a ponta do enigma: o dono liga, o app fecha pra todo mundo menos ele, o pessoal abre porta por porta
+// Teste de ponta a ponta do enigma: o dono liga, o app fecha pra todo mundo, ele também, o pessoal abre porta por porta
 // e o app volta. Também confere que, na dúvida (sem resposta do banco, sem o arquivo do evento), o app abre normal.
 // As portas daqui são de mentira, com respostas bobas: o conteúdo de verdade não fica no repositório.
 const { Client } = require('pg');
-const { BASE, CELULAR, PC, conta, novaPagina, abrir, foto, toast, ausente, entrar, igual, passo, rodar } = require('./local/apoio.cjs');
+const { BASE, CELULAR, PC, conta, novaPagina, abrir, foto, ausente, entrar, igual, passo, rodar } = require('./local/apoio.cjs');
 
 const P = {};
 const RUNAS = 'ᚠᚢᚦᚩᚱᚳ';
@@ -54,6 +54,8 @@ async function carregarPortas() {
 
 /** A aba confere de novo quando a pessoa volta pra ela. */
 const voltarPraAba = (page) => page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+/** Com o app fechado pro dono também, só o banco desliga antes da hora. */
+const desligar = () => sql('update privado.enigma set ligado = false, desligado_em = now() where id');
 const semAnimacao = (page) => page.emulateMedia({ reducedMotion: 'reduce' });
 const porta = (page, n) => page.getByText(`Door ${n} of 5`, { exact: true }).waitFor();
 /** O app está de verdade fora do alcance, e não só coberto? */
@@ -110,18 +112,18 @@ passo('desligado, ninguém percebe nada', async () => {
   await P.ana.getByRole('dialog', { name: 'Desafiar pro x1' }).waitFor();
 });
 
-passo('o dono liga e continua com o app dele', async () => {
+passo('o dono liga, e o app dele fecha junto', async () => {
+  await semAnimacao(P.dono);
   await abrir(P.dono, '/staff?aba=cicada');
   await P.dono.getByText('O app está normal pra todo mundo.', { exact: false }).waitFor();
   await foto(P.dono, '30-cicada-painel-desligado');
   await P.dono.getByRole('button', { name: 'Ligar', exact: true }).click();
-  await toast(P.dono, 'Ligado. Só você está com o app aberto.');
-  await P.dono.getByText('O app está fechado pra todo mundo, menos pra você.', { exact: true }).waitFor();
-  await P.dono.getByText('É a da vez').waitFor();
-  await foto(P.dono, '31-cicada-painel-ligado');
-  await P.dono.locator('.nav-inferior').getByRole('link', { name: 'Ranking' }).click();
-  await P.dono.getByRole('heading', { level: 1, name: 'Ranking PR Rayo' }).waitFor();
-  igual(await preso(P.dono), false, 'o dono ficou preso');
+  await P.dono.getByRole('heading', { name: 'THIS APP GOT HACKED' }).waitFor();
+  igual(await preso(P.dono), true, 'app do dono fora do alcance');
+  igual(await P.dono.locator('.portao-faixa, .portao-sair').count(), 0, 'atalhos do dono pra voltar pro app');
+  await foto(P.dono, '31-cicada-dono', false);
+  await encarar(P.dono);
+  await porta(P.dono, 1);
 });
 
 passo('quem está com o app aberto vê ele cair, com a animação inteira', async () => {
@@ -183,18 +185,12 @@ passo('recarregar não mostra o app nem por um instante, e volta pra mesma porta
   await P.ana.unroute('**/rpc/enigma_estado');
 });
 
-passo('o dono olha a tela deles, tenta responder e volta pro app', async () => {
-  await semAnimacao(P.dono);
-  await P.dono.getByRole('button', { name: 'Ver a tela deles' }).click();
-  await P.dono.getByRole('heading', { name: 'THIS APP GOT HACKED' }).waitFor();
-  await foto(P.dono, '34-cicada-dono-olhando', false);
-  await encarar(P.dono);
-  await responder(P.dono, 'um');
-  await P.dono.getByText('You already hold the key.').waitFor();
-  await foto(P.dono, '35-cicada-dono-porta', false);
-  await P.dono.getByRole('button', { name: 'Voltar pro app' }).click();
-  igual(await preso(P.dono), false, 'o dono ficou preso');
-  await P.dono.getByRole('heading', { level: 1, name: 'Ranking PR Rayo' }).waitFor();
+passo('o dono responde e erra como qualquer membro', async () => {
+  await responder(P.dono, 'quase');
+  await P.dono.getByText('Almost.').waitFor();
+  await P.dono.getByRole('button', { name: /^Wait \d s$/ }).waitFor();
+  await P.dono.locator('.cg-eliminados').getByText('Lumen').waitFor();
+  await foto(P.dono, '34-cicada-dono-porta', false);
 });
 
 // ------------------------------------------------------------ as portas
@@ -303,7 +299,7 @@ passo('quem estava preso vê o final uma vez, com o ranking já novo', async () 
   await appNormal(P.ana);
 
   // Quem estava com o app fechado na hora vê quando abrir.
-  await Promise.all([P.staff, P.vis].map(async (p) => {
+  await Promise.all([P.staff, P.vis, P.dono].map(async (p) => {
     await p.unroute('**/auth/v1/authorize**').catch(() => {});
     await abrir(p, '/');
     await p.getByText('Caio da Silva opened the last door.', { exact: false }).waitFor();
@@ -318,28 +314,29 @@ passo('quem estava preso vê o final uma vez, com o ranking já novo', async () 
   await foto(nova, '40-cicada-conquista');
   await abrir(P.dono, '/staff?aba=cicada');
   await P.dono.getByText('Resolvido por Caio da Silva (Caio)', { exact: false }).waitFor();
-  await ausente(P.dono.getByText('O app está fechado pra todo mundo, menos pra você.', { exact: true }), 'faixa do dono depois do fim');
   await foto(P.dono, '41-cicada-painel-resolvido');
 });
 
-passo('desligar na mão devolve o app sem final nenhum', async () => {
+passo('desligar no banco devolve o app sem final nenhum', async () => {
   await P.dono.getByRole('button', { name: 'Ligar', exact: true }).click();
-  await toast(P.dono, 'Ligado. Só você está com o app aberto.');
+  await P.dono.getByRole('heading', { name: 'THIS APP GOT HACKED' }).waitFor();
   await semAnimacao(P.ana);
   await abrir(P.ana, '/agenda');
   await P.ana.getByRole('heading', { name: 'THIS APP GOT HACKED' }).waitFor();
   await encarar(P.ana);
-  await P.dono.getByRole('button', { name: 'Desligar e devolver o app' }).click();
-  await toast(P.dono, 'Desligado. O app voltou pra todo mundo.');
-  await voltarPraAba(P.ana);
-  await P.ana.locator('.enigma').waitFor({ state: 'detached' });
+  await desligar();
+  await Promise.all([P.ana, P.dono].map(async (p) => {
+    await voltarPraAba(p);
+    await p.locator('.enigma').waitFor({ state: 'detached' });
+  }));
   await P.ana.getByRole('heading', { level: 1, name: 'Agenda' }).waitFor();
+  await P.dono.getByText('O app está normal pra todo mundo.', { exact: false }).waitFor();
   await appNormal(P.ana);
 });
 
 passo('na dúvida, o app abre: sem resposta do banco e sem o arquivo do evento', async () => {
   await P.dono.getByRole('button', { name: 'Ligar', exact: true }).click();
-  await toast(P.dono, 'Ligado. Só você está com o app aberto.');
+  await P.dono.getByRole('heading', { name: 'THIS APP GOT HACKED' }).waitFor();
   await abrir(P.ana, '/ranking');
   await encarar(P.ana);
 
@@ -362,8 +359,7 @@ passo('na dúvida, o app abre: sem resposta do banco e sem o arquivo do evento',
   await appNormal(P.ana);
   await P.ana.unroute('**/Tranca-*.js');
 
-  await P.dono.getByRole('button', { name: 'Desligar e devolver o app' }).click();
-  await toast(P.dono, 'Desligado. O app voltou pra todo mundo.');
+  await desligar();
   await appNormal(P.ana);
 });
 

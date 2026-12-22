@@ -4,7 +4,7 @@
 // Fotos de cada tela em tests/saida/. Sai com código 1 se algum passo falhar.
 const path = require('node:path');
 const fs = require('node:fs');
-const { CELULAR, PC, ENTREGA, SAIDA, novoContexto, novaPagina, abrir, foto, toast, ausente, entrar, igual, partesSP, passo, rodar } = require('./local/apoio.cjs');
+const { CELULAR, PC, ENTREGA, SAIDA, novoContexto, novaPagina, abrir, foto, toast, ausente, entrar, ateIgual, partesSP, passo, rodar } = require('./local/apoio.cjs');
 
 const CODIGO_DONO = 'RAYO-LOCAL-2026';
 
@@ -192,7 +192,7 @@ passo('staff marca a cup de hoje e um treino semanal', async () => {
   await f.getByLabel('Repetir').selectOption('4');
   await f.getByRole('button', { name: 'Salvar' }).click();
   await toast(P.staff, '4 eventos criados, um por semana.');
-  igual(await P.staff.locator('button.linha', { hasText: 'Treino de rotação' }).count(), 4, 'treinos na agenda');
+  await ateIgual(() => P.staff.locator('button.linha', { hasText: 'Treino de rotação' }).count(), 4, 'treinos na agenda');
   await P.staff.locator('button.linha', { hasText: 'Cup Relâmpago' }).waitFor();
   await foto(P.staff, '07-agenda-pc');
 });
@@ -224,9 +224,9 @@ passo('membros marcam presença; Caio (outra line-up) não vê o treino da Princ
 
   await abrir(P.caio, '/agenda');
   await P.caio.locator('button.linha', { hasText: 'Cup Relâmpago' }).waitFor();
-  igual(await P.caio.locator('button.linha', { hasText: 'Treino de rotação' }).count(), 0, 'treinos da Principal A na agenda do Caio (filtro da line-up)');
+  await ateIgual(() => P.caio.locator('button.linha', { hasText: 'Treino de rotação' }).count(), 0, 'treinos da Principal A na agenda do Caio (filtro da line-up)');
   await P.caio.getByRole('group', { name: 'Mostrar' }).getByRole('button', { name: 'Toda a org' }).click();
-  igual(await P.caio.locator('button.linha', { hasText: 'Treino de rotação' }).count(), 4, 'treinos com "Toda a org"');
+  await ateIgual(() => P.caio.locator('button.linha', { hasText: 'Treino de rotação' }).count(), 4, 'treinos com "Toda a org"');
 });
 
 passo('Ana vê o dia na tela Hoje com o aviso', async () => {
@@ -306,10 +306,10 @@ passo('staff confere o print e confirma o resultado (computador)', async () => {
 
 passo('ranking, início e conquistas mostram o resultado pro público', async () => {
   await abrir(P.vis, '/ranking');
-  igual(await prNaLista(P.vis, 'Ana'), 32, 'PR da Ana');
-  igual(await prNaLista(P.vis, 'Bia'), 24, 'PR da Bia');
-  igual(await prNaLista(P.vis, 'Caio'), 20, 'PR do Caio');
-  igual(await P.vis.locator('.posicao').first().innerText(), '1', 'primeira posição');
+  await ateIgual(() => prNaLista(P.vis, 'Ana'), 32, 'PR da Ana');
+  await ateIgual(() => prNaLista(P.vis, 'Bia'), 24, 'PR da Bia');
+  await ateIgual(() => prNaLista(P.vis, 'Caio'), 20, 'PR do Caio');
+  await ateIgual(() => P.vis.locator('.posicao').first().innerText(), '1', 'primeira posição');
   await foto(P.vis, '12-ranking-celular');
   await abrir(P.vis, '/conquistas');
   await P.vis.getByRole('region', { name: 'Cups confirmadas' }).getByText('Cup Relâmpago').waitFor();
@@ -372,7 +372,7 @@ passo('x1: Ana desafia a Bia e vê quanto Elo está em jogo', async () => {
   await P.ana.getByRole('button', { name: 'Desafiar alguém' }).click();
   await P.ana.getByRole('dialog', { name: 'Desafiar pro x1' }).locator('button.linha', { hasText: 'Bia' }).click();
   const conf = P.ana.getByRole('dialog', { name: 'Desafiar Bia' });
-  igual(await conf.locator('.placar strong').allInnerTexts(), ['+20', '−20'], 'Elo em jogo (1000 x 1000, calibrando)');
+  await ateIgual(() => conf.locator('.placar strong').allInnerTexts(), ['+20', '−20'], 'Elo em jogo (1000 x 1000, calibrando)');
   await conf.getByRole('button', { name: 'Desafiar', exact: true }).click();
   await toast(P.ana, 'Desafio enviado. Avise Bia no Discord.');
   await P.ana.getByRole('article', { name: 'Você desafiou Bia' }).getByRole('button', { name: 'Copiar aviso pro Discord' }).waitFor();
@@ -436,24 +436,24 @@ passo('x1: staff lança Ana x Bia e aplica o W.O. do Caio (computador)', async (
 passo('x1: membros veem o Elo, o visitante só posição e nick, e o PR andou um pouco', async () => {
   await abrir(P.ana, '/x1');
   const ranking = P.ana.getByRole('region', { name: 'Classificação' });
-  igual(await ranking.locator('.linha .linha-titulo').allInnerTexts(), ['Ana', 'Caio', 'Bia'], 'ranking x1 dos membros');
-  igual(await ranking.locator('.linha .numero').allInnerTexts(), ['1039', '981', '980'], 'Elo no ranking x1');
+  await ateIgual(() => ranking.locator('.linha .linha-titulo').allInnerTexts(), ['Ana', 'Caio', 'Bia'], 'ranking x1 dos membros');
+  await ateIgual(() => ranking.locator('.linha .numero').allInnerTexts(), ['1039', '981', '980'], 'Elo no ranking x1');
   await P.ana.locator('.placar').getByText('1039').waitFor();
   await foto(P.ana, '23-x1-celular');
   await fotoEntrega(P.ana, '7-x1-ranking');
 
   await abrir(P.vis, '/x1');
   const pub = P.vis.getByRole('region', { name: 'Classificação' });
-  igual(await pub.locator('.linha .linha-titulo').allInnerTexts(), ['Ana', 'Caio', 'Bia'], 'ranking x1 público');
+  await ateIgual(() => pub.locator('.linha .linha-titulo').allInnerTexts(), ['Ana', 'Caio', 'Bia'], 'ranking x1 público');
   await ausente(P.vis.getByText('1039'), 'visitante vê o Elo');
   await ausente(P.vis.getByText('Desafiar alguém'), 'visitante vê o botão de desafiar');
   await foto(P.vis, '24-x1-publico-celular');
 
   // Vitória +3, derrota e W.O. −1.
   await abrir(P.vis, '/ranking');
-  igual(await prNaLista(P.vis, 'Ana'), 38, 'PR da Ana depois de 2 vitórias no x1');
-  igual(await prNaLista(P.vis, 'Bia'), 23, 'PR da Bia depois da derrota');
-  igual(await prNaLista(P.vis, 'Caio'), 19, 'PR do Caio depois do W.O.');
+  await ateIgual(() => prNaLista(P.vis, 'Ana'), 38, 'PR da Ana depois de 2 vitórias no x1');
+  await ateIgual(() => prNaLista(P.vis, 'Bia'), 23, 'PR da Bia depois da derrota');
+  await ateIgual(() => prNaLista(P.vis, 'Caio'), 19, 'PR do Caio depois do W.O.');
 
   await abrir(P.ana, '/perfil');
   await P.ana.getByText('x1 contra Bia: vitória 7 x 3').waitFor();
@@ -491,7 +491,7 @@ passo('x1: torneio com inscrição, chave pelo Elo, bye e campeão', async () =>
   await P.staff.getByRole('article', { name: 'Semifinal, jogo 1', exact: true }).getByText('Sem adversário').waitFor();
   await P.staff.getByRole('article', { name: 'Final, jogo 1', exact: true }).getByText('Ana').waitFor();
   const semi = P.staff.getByRole('article', { name: 'Semifinal, jogo 2', exact: true });
-  igual(await semi.locator('.chave-nome').allInnerTexts(), ['Caio', 'Bia'], 'semifinal');
+  await ateIgual(() => semi.locator('.chave-nome').allInnerTexts(), ['Caio', 'Bia'], 'semifinal');
   await semi.getByRole('button', { name: 'Lançar' }).click();
   let folha = P.staff.getByRole('dialog', { name: 'Lançar Semifinal' });
   await folha.getByRole('group', { name: 'Quem ganhou' }).getByRole('button', { name: 'Bia' }).click();
@@ -500,7 +500,7 @@ passo('x1: torneio com inscrição, chave pelo Elo, bye e campeão', async () =>
   await toast(P.staff, 'Resultado lançado. A chave andou.');
 
   const final = P.staff.getByRole('article', { name: 'Final, jogo 1', exact: true });
-  igual(await final.locator('.chave-nome').allInnerTexts(), ['Ana', 'Bia'], 'final');
+  await ateIgual(() => final.locator('.chave-nome').allInnerTexts(), ['Ana', 'Bia'], 'final');
   await final.getByRole('button', { name: 'Lançar' }).click();
   folha = P.staff.getByRole('dialog', { name: 'Lançar Final' });
   await folha.getByRole('group', { name: 'Quem ganhou' }).getByRole('button', { name: 'Ana' }).click();
@@ -508,7 +508,7 @@ passo('x1: torneio com inscrição, chave pelo Elo, bye e campeão', async () =>
   await folha.getByRole('button', { name: 'Lançar resultado' }).click();
   await toast(P.staff, 'Resultado lançado. A chave andou.');
   await P.staff.getByLabel('Campeão do torneio').getByText('Ana').waitFor();
-  igual(await final.locator('.chave-placar').allInnerTexts(), ['3', '2'], 'placar da final');
+  await ateIgual(() => final.locator('.chave-placar').allInnerTexts(), ['3', '2'], 'placar da final');
 
   await abrir(P.ana, P.urlTorneio);
   await P.ana.getByLabel('Campeão do torneio').getByText('Ana').waitFor();
@@ -535,14 +535,14 @@ passo('x1: staff estorna um x1, o PR volta, o Elo é refeito e o desafio reabre'
 
   // Sem o 7 x 3: W.O. (Ana 1020, Caio 980), semi (Bia 1019, Caio 961), final (Ana 1040, Bia 999).
   await abrir(P.vis, '/x1');
-  igual(await P.vis.getByRole('region', { name: 'Classificação' }).locator('.linha .linha-titulo').allInnerTexts(), ['Ana', 'Bia', 'Caio'], 'ranking x1 depois do estorno');
+  await ateIgual(() => P.vis.getByRole('region', { name: 'Classificação' }).locator('.linha .linha-titulo').allInnerTexts(), ['Ana', 'Bia', 'Caio'], 'ranking x1 depois do estorno');
   await abrir(P.ana, '/x1');
-  igual(await P.ana.getByRole('region', { name: 'Classificação' }).locator('.linha .numero').allInnerTexts(), ['1040', '999', '961'], 'Elo refeito');
+  await ateIgual(() => P.ana.getByRole('region', { name: 'Classificação' }).locator('.linha .numero').allInnerTexts(), ['1040', '999', '961'], 'Elo refeito');
   // PR: Ana 38 + 3 (final) − 3 (estorno) = 38; Bia 23 + 3 (semi) − 1 (final) + 1 (estorno) = 26; Caio 19 − 1 (semi) = 18.
   await abrir(P.vis, '/ranking');
-  igual(await prNaLista(P.vis, 'Ana'), 38, 'PR da Ana depois do estorno');
-  igual(await prNaLista(P.vis, 'Bia'), 26, 'PR da Bia depois do estorno');
-  igual(await prNaLista(P.vis, 'Caio'), 18, 'PR do Caio');
+  await ateIgual(() => prNaLista(P.vis, 'Ana'), 38, 'PR da Ana depois do estorno');
+  await ateIgual(() => prNaLista(P.vis, 'Bia'), 26, 'PR da Bia depois do estorno');
+  await ateIgual(() => prNaLista(P.vis, 'Caio'), 18, 'PR do Caio');
 });
 
 passo('x1: staff ajusta as regras e fecha a temporada com campeão x1 no hall', async () => {
