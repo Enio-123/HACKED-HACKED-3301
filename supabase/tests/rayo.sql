@@ -349,4 +349,11 @@ select teste.confere((select count(*) from public.hall_fama) = 3, 'público vê 
 select teste.confere((select count(*) from public.pr_config) = 1, 'público vê as regras do PR');
 :super
 
+-- A API do Supabase recusa update e delete sem where (extensão safeupdate), e aqui no teste ela não existe:
+-- a conferência é no texto das funções do app.
+select teste.confere(not exists (
+  select 1 from pg_proc p cross join lateral regexp_split_to_table(regexp_replace(p.prosrc, '--[^\n]*', '', 'g'), ';') s
+   where p.pronamespace in ('public'::regnamespace, 'privado'::regnamespace)
+     and s ~* '\m(update\s+[a-z_."]+(\s+(as\s+)?[a-z_]+)?\s+set|delete\s+from)\M' and s !~* '\mwhere\M'), 'todo update e delete das funções tem where');
+
 \echo 'Rayo: todos os testes do banco passaram.'
