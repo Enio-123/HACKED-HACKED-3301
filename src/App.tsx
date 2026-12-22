@@ -4,6 +4,7 @@ import { ProvedorBase } from './lib/base';
 import { ProvedorSessao, useSessao } from './lib/sessao';
 import { supabase } from './lib/supabase';
 import { Casca } from './ui/Casca';
+import { Portao } from './ui/Portao';
 import { Carregando, Vazio } from './ui/comum';
 import { ProvedorToast } from './ui/toast';
 import { Inicio } from './paginas/publico/Inicio';
@@ -102,9 +103,11 @@ export function App() {
     <ProvedorToast>
       <ProvedorSessao>
         <ProvedorBase>
-          <HashRouter>
-            <Rotas />
-          </HashRouter>
+          <Portao>
+            <HashRouter>
+              <Rotas />
+            </HashRouter>
+          </Portao>
         </ProvedorBase>
       </ProvedorSessao>
     </ProvedorToast>

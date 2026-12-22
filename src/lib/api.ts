@@ -15,7 +15,7 @@ interface Resposta<T> {
   error: unknown;
 }
 
-function ok<T>(r: Resposta<T>): T {
+export function ok<T>(r: Resposta<T>): T {
   if (r.error) throw r.error;
   return r.data as T;
 }

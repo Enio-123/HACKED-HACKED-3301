@@ -21,9 +21,9 @@ O app usa o Supabase de produção com a chave publicável (feita pra ficar no a
 
 ## Testes
 
-- `npm test`: regras do PR Rayo, conta do Elo do x1, corte do dia de cup e datas.
-- Banco: `supabase/tests/rayo.sql` e depois `supabase/tests/x1.sql` rodam num Postgres comum depois de `supabase/tests/supabase-local.sql` e das migrações (é o job `banco` do workflow). Cobrem cadastro, código de dono, permissões, presença, cups, cálculo e estorno do PR, divisões com margem, print e temporada, e no x1: desafios, prazo, W.O., Elo, PR, ranking público, torneio com chave, estorno e campeão da temporada.
-- Ponta a ponta: `npm run e2e`. Precisa de um Postgres local (`PGHOST`, `PGPORT`) e do Chromium do Playwright. Recria o banco `rayo_local`, sobe `tests/local/servidor.mjs` (imita as partes do Supabase que o app usa, em cima das migrações reais, com o RLS valendo) e roda os fluxos como dono, staff, jogadores, novato e visitante, no celular e no computador. As fotos de cada tela ficam em `tests/saida/`.
+- `npm test`: regras do PR Rayo, conta do Elo do x1, corte do dia de cup, datas e quando o app fecha e abre no enigma.
+- Banco: `supabase/tests/rayo.sql`, `supabase/tests/x1.sql` e `supabase/tests/enigma.sql`, nessa ordem, rodam num Postgres comum depois de `supabase/tests/supabase-local.sql` e das migrações (é o job `banco` do workflow). Cobrem cadastro, código de dono, permissões, presença, cups, cálculo e estorno do PR, divisões com margem, print e temporada, e no x1: desafios, prazo, W.O., Elo, PR, ranking público, torneio com chave, estorno e campeão da temporada. No enigma: só o dono liga, ninguém pula porta, nenhuma resposta sai do banco e a última porta devolve o app.
+- Ponta a ponta: `npm run e2e`. Precisa de um Postgres local (`PGHOST`, `PGPORT`) e do Chromium do Playwright. Recria o banco `rayo_local`, sobe `tests/local/servidor.mjs` (imita as partes do Supabase que o app usa, em cima das migrações reais, com o RLS valendo) e roda os fluxos como dono, staff, jogadores, novato e visitante, no celular e no computador. As fotos de cada tela ficam em `tests/saida/`. O enigma tem o seu próprio roteiro (`tests/e2e-enigma.cjs`), com portas de mentira.
 
 ## Primeiro acesso do dono
 
@@ -36,3 +36,7 @@ Cada partida de cup confirmada pela staff soma, pra cada jogador da equipe, os p
 ## x1 com Elo
 
 Qualquer membro desafia qualquer membro. O desafiado tem 48 h pra aceitar e escolher o modo (build fight, box fight, realistic ou zone wars), e quem não joga no prazo perde por W.O. (conta como derrota). Só a staff lança o resultado. O Elo segue a conta da FIDE: todo mundo começa com 1000, os 10 primeiros x1 de cada um valem até 40 pontos e depois até 20, e o Elo nunca fica abaixo de 100. A mesma dupla só se enfrenta de novo depois de 7 dias e cada membro tem até 2 desafios abertos. O x1 mexe um pouco no PR Rayo (+3 na vitória, −1 na derrota). O ranking nunca zera; no fim da temporada o maior Elo entre quem fez pelo menos 3 x1 nela vira campeão x1 no hall da fama. A staff marca torneios com chave (sementes pelo Elo, quem sobra passa direto). O público vê só posição e nick. Estornar um x1 devolve o PR, refaz o Elo de todo mundo com o histórico e reabre o desafio ou o jogo da chave. Tudo isso a staff ajusta no painel; a conta roda em funções do banco e o app só mostra prévias com a mesma conta (`src/lib/x1.ts`).
+
+## Enigma
+
+Evento que só o dono liga e desliga, na aba dele do painel. Ligado, `src/ui/Portao.tsx` mostra uma sequência de portas no lugar do app pra todo mundo, menos pro dono, e o app volta quando alguém abre a última ou quando o dono desliga. Na dúvida o app abre: sem resposta do banco, sem o arquivo do evento ou com erro nele, tudo funciona normal. O conteúdo das portas fica só no banco (`privado.enigma_portas`), e as respostas só como resumo bcrypt: nada disso fica neste repositório.

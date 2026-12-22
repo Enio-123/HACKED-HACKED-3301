@@ -208,7 +208,7 @@ function Historico() {
     if (m.tipo === 'partida') return `${cup} · queda ${d.queda} · ${d.colocacao}º, ${d.elims} ${d.elims === 1 ? 'kill' : 'kills'}`;
     if (m.tipo === 'estorno') return `${cup} · estornado pela staff`;
     if (m.tipo === 'temporada') return 'Temporada nova: PR pela metade';
-    return 'Ajuste da staff';
+    return typeof d.motivo === 'string' ? d.motivo : 'Ajuste da staff';
   };
 
   return (
