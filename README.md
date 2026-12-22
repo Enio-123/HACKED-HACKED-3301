@@ -2,7 +2,7 @@
 
 Site e app da Rayo, org de Fortnite. Uma parte pública (início, line-ups, ranking PR Rayo, ranking x1 e conquistas) e uma área dos membros (hoje, agenda com presença, dia de cup, desafios e torneios de x1 e perfil), com o painel da staff.
 
-Endereço: https://enio-123.github.io/Rayo/
+Endereço: `https://enio-123.github.io/<nome do repositório>/`. O workflow monta o site pro nome que o repositório tiver: depois de renomear, é só rodar ele de novo.
 
 ## Como é feito
 
@@ -39,4 +39,4 @@ Qualquer membro desafia qualquer membro. O desafiado tem 48 h pra aceitar e esco
 
 ## Enigma
 
-Evento que só o dono liga e desliga, na aba dele do painel. Ligado, `src/ui/Portao.tsx` mostra uma sequência de portas no lugar do app pra todo mundo, menos pro dono, e o app volta quando alguém abre a última ou quando o dono desliga. Na dúvida o app abre: sem resposta do banco, sem o arquivo do evento ou com erro nele, tudo funciona normal. O conteúdo das portas fica só no banco (`privado.enigma_portas`), e as respostas só como resumo bcrypt: nada disso fica neste repositório.
+Evento que só o dono liga, na aba dele do painel. Ligado, `src/ui/Portao.tsx` mostra uma sequência de portas no lugar do app pra todo mundo, o dono também, e o app volta quando alguém abre a última. Antes disso, só o banco desliga: `update privado.enigma set ligado = false, desligado_em = now() where id;`. Na dúvida o app abre: sem resposta do banco, sem o arquivo do evento ou com erro nele, tudo funciona normal. O conteúdo das portas fica só no banco (`privado.enigma_portas`), e as respostas só como resumo bcrypt: nada disso fica neste repositório.
