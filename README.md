@@ -2,7 +2,7 @@
 
 Site e app da Rayo, org de Fortnite. Uma parte pública (início, line-ups, ranking PR Rayo, ranking x1 e conquistas) e uma área dos membros (hoje, agenda com presença, dia de cup, desafios e torneios de x1 e perfil), com o painel da staff.
 
-Endereço: `https://enio-123.github.io/<nome do repositório>/`. O workflow monta o site pro nome que o repositório tiver: depois de renomear, é só rodar ele de novo.
+Endereço: `https://enio-123.github.io/<nome do repositório>/`. O workflow monta o site pro nome que o repositório tiver: depois de renomear, é só rodar ele de novo. Na Vercel, o `vercel.json` monta o mesmo site na raiz do endereço de lá.
 
 ## Como é feito
 

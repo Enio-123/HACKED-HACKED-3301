@@ -29,6 +29,8 @@ jobs:
       - run: npm test
       # O endereço no GitHub Pages leva o nome do repositório.
       - run: npm run build -- --base=/${{ github.event.repository.name }}/
+        env:
+          VITE_SITE: https://enio-123.github.io/${{ github.event.repository.name }}/
       - uses: actions/upload-artifact@v4
         with:
           name: dist

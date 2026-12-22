@@ -1,10 +1,12 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Publicado em https://enio-123.github.io/Rayo/ (mesma origem dos outros apps do Enio).
-export default defineConfig(() => ({
+// Na mesma origem dos outros apps do Enio (enio-123.github.io). Quem publica em outra pasta manda o --base.
+export default defineConfig(({ mode }) => ({
   base: '/Rayo/',
+  // Endereço completo do site: só a imagem do cartão do link precisa dele (index.html).
+  define: { 'import.meta.env.VITE_SITE': JSON.stringify(loadEnv(mode, '.', 'VITE_').VITE_SITE ?? 'https://enio-123.github.io/Rayo/') },
   plugins: [
     react(),
     VitePWA({
