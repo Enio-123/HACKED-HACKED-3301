@@ -11,11 +11,15 @@
     "preview": "vite preview",
     "test": "TZ=America/Sao_Paulo vitest run tests/unit",
     "local": "node tests/local/servidor.mjs",
-    "e2e": "node tests/e2e.cjs"
+    "e2e": "node tests/e2e.cjs && node tests/e2e-enigma.cjs"
   },
   "dependencies": {
+    "@fontsource/courier-prime": "^5.3.1",
+    "@fontsource/im-fell-english": "^5.3.1",
     "@fontsource/inter": "^5.3.1",
+    "@fontsource/noto-sans-runic": "^5.3.1",
     "@fontsource/saira-semi-condensed": "^5.3.1",
+    "@fontsource/vt323": "^5.3.1",
     "@supabase/supabase-js": "^2.120.0",
     "lucide-react": "^1.89.0",
     "react": "^19.3.1",

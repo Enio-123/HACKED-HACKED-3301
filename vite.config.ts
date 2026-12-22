@@ -33,6 +33,8 @@ export default defineConfig(() => ({
       workbox: {
         cacheId: 'rayo',
         globPatterns: ['**/*.{js,css,html,woff2,webp,png}'],
+        // O evento só é baixado quando está ligado (src/ui/Portao.tsx).
+        globIgnores: ['**/node_modules/**/*', '**/Tranca-*', '**/mascara-luz-*', '**/{courier-prime,im-fell-english,vt323,noto-sans-runic}-*'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },
