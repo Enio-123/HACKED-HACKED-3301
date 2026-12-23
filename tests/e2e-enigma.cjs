@@ -1,5 +1,5 @@
 // Teste de ponta a ponta do enigma: o dono liga, o app fecha pra todo mundo, ele também, o pessoal abre porta por porta
-// e o app volta. Também confere que, na dúvida (sem resposta do banco, sem o arquivo do evento), o app abre normal.
+// e o app volta. Também confere que o app abre normal sem resposta do banco, e que ninguém passa se a tela do evento falhar.
 // As portas daqui são de mentira, com respostas bobas: o conteúdo de verdade não fica no repositório.
 const { Client } = require('pg');
 const { BASE, CELULAR, PC, conta, novaPagina, abrir, foto, ausente, entrar, igual, passo, rodar } = require('./local/apoio.cjs');
@@ -334,7 +334,7 @@ passo('desligar no banco devolve o app sem final nenhum', async () => {
   await appNormal(P.ana);
 });
 
-passo('na dúvida, o app abre: sem resposta do banco e sem o arquivo do evento', async () => {
+passo('sem resposta do banco o app abre, e sem a tela do evento ele continua fechado', async () => {
   await P.dono.getByRole('button', { name: 'Ligar', exact: true }).click();
   await P.dono.getByRole('heading', { name: 'THIS APP GOT HACKED' }).waitFor();
   await abrir(P.ana, '/ranking');
@@ -354,12 +354,25 @@ passo('na dúvida, o app abre: sem resposta do banco e sem o arquivo do evento',
   await appNormal(P.ana);
   await P.ana.unroute('**/rpc/enigma_estado');
 
-  // O arquivo do evento não existe mais.
+  // O arquivo do evento não existe mais, ou veio quebrado: entra a tela simples, e o app volta quando o evento acaba.
+  const simples = P.ana.locator('.portao-simples');
+  for (const resposta of [{ status: 404, body: '404' }, { contentType: 'text/javascript', body: 'export function Tranca() { throw new Error("quebrou de propósito"); }' }]) {
+    await P.ana.route('**/Tranca-*.js', (r) => r.fulfill(resposta));
+    await abrir(P.ana, '/ranking');
+    await simples.waitFor();
+    igual(await P.ana.evaluate(() => [document.querySelector('.portao-app').inert, document.querySelectorAll('.enigma, .portao-escuro').length]), [true, 0], 'app fechado com a tela simples');
+    await P.ana.unroute('**/Tranca-*.js');
+  }
+  await foto(P.ana, 'tela-simples', false);
+  await simples.getByRole('button', { name: 'Try again' }).click();
+  await P.ana.locator('.enigma').waitFor();
   await P.ana.route('**/Tranca-*.js', (r) => r.abort());
-  await appNormal(P.ana);
-  await P.ana.unroute('**/Tranca-*.js');
-
+  await abrir(P.ana, '/ranking');
+  await simples.waitFor();
   await desligar();
+  await voltarPraAba(P.ana);
+  await simples.waitFor({ state: 'detached' });
+  await P.ana.unroute('**/Tranca-*.js');
   await appNormal(P.ana);
 });
 

@@ -453,8 +453,12 @@ function estatico(req, res, url) {
   }
   let rel = decodeURIComponent(url.pathname.replace(/^\/Rayo\//, ''));
   if (!rel || rel.endsWith('/')) rel += 'index.html';
-  let arq = path.join(DIST, rel);
-  if (!arq.startsWith(DIST) || !fs.existsSync(arq)) arq = path.join(DIST, 'index.html');
+  const arq = path.join(DIST, rel);
+  // Arquivo que não existe dá 404, igual no GitHub Pages.
+  if (!arq.startsWith(DIST) || !fs.existsSync(arq)) {
+    res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' });
+    return res.end('404');
+  }
   res.writeHead(200, { 'content-type': TIPOS[path.extname(arq)] ?? 'application/octet-stream', 'cache-control': 'no-store' });
   res.end(fs.readFileSync(arq));
 }
