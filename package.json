@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "test": "TZ=America/Sao_Paulo vitest run tests/unit",
     "local": "node tests/local/servidor.mjs",
-    "e2e": "node tests/e2e.cjs && node tests/e2e-enigma.cjs"
+    "e2e": "node tests/e2e.cjs && node tests/e2e-enigma.cjs && node tests/e2e-versao.cjs"
   },
   "dependencies": {
     "@fontsource/courier-prime": "^5.3.1",

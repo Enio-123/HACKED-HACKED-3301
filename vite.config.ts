@@ -34,9 +34,13 @@ export default defineConfig(({ mode }) => ({
       },
       workbox: {
         cacheId: 'rayo',
+        // A versão nova assume na hora. Sem estas duas, ela espera a pessoa fechar todas as abas e janelas do app, e o plugin
+        // só liga sozinho quando é ele que registra o service worker (aqui é src/lib/versao.ts).
+        skipWaiting: true,
+        clientsClaim: true,
         globPatterns: ['**/*.{js,css,html,woff2,webp,png}'],
-        // O evento só é baixado quando está ligado (src/ui/Portao.tsx).
-        globIgnores: ['**/node_modules/**/*', '**/Tranca-*', '**/mascara-luz-*', '**/{courier-prime,im-fell-english,vt323,noto-sans-runic}-*'],
+        // O evento de versões anteriores fica no ar (public/assets) só pra quem ainda está com uma delas aberta.
+        globIgnores: ['**/node_modules/**/*', '**/Tranca-{CLkCYvZ1,EbUkvG1x,DWgc2usP}.js'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },

@@ -6,9 +6,11 @@ import { useBase } from '../lib/base';
 import { cena, estadoEnigma, fonteEnigma, guardar, juntar, lerGuardado, type EstadoNoApp, type Guardado } from '../lib/enigma';
 import { entrarComDiscord, useSessao } from '../lib/sessao';
 import { useAtualizacaoPeriodica } from '../lib/usarCarga';
+import { procurarVersao } from '../lib/versao';
 
-/** Quanto esperar por uma resposta antes de abrir o app assim mesmo. */
+/** Quanto esperar pela resposta do banco antes de abrir o app assim mesmo. */
 const ESPERA_ESTADO = 3000;
+/** Quanto esperar pelo arquivo do evento antes de fechar o app com a tela simples. */
 const ESPERA_EVENTO = 12000;
 
 interface PortaoCtx {
@@ -23,7 +25,8 @@ export const usePortao = () => useContext(Ctx);
 
 /**
  * Fica entre o app e quem usa. Com o evento ligado, mostra as portas no lugar do app, que continua montado por baixo.
- * Na dúvida, abre: sem resposta do banco, sem o arquivo do evento ou com erro nele, o app funciona normal.
+ * Sem resposta do banco, o app abre normal. Com o evento ligado ninguém passa: se a tela dele não carregar ou quebrar
+ * neste aparelho, entra uma simples no lugar.
  */
 export function Portao({ children }: { children: ReactNode }) {
   const { sessao, recarregarEu } = useSessao();
@@ -73,21 +76,34 @@ export function Portao({ children }: { children: ReactNode }) {
     setGuardado(novo);
   }, [estado, guardado]);
 
-  // O evento só é baixado quando precisa aparecer.
-  const precisa = mostra !== 'app' && !falhou;
+  // O evento só é carregado quando precisa aparecer.
+  const precisa = mostra !== 'app';
   useEffect(() => {
     if (!precisa || Tranca) return;
     let vivo = true;
     const desistir = () => vivo && setFalhou(true);
     const t = window.setTimeout(desistir, ESPERA_EVENTO);
-    import('../enigma/Tranca').then((m) => vivo && setTranca(() => m.Tranca)).catch(desistir);
+    import('../enigma/Tranca')
+      .then((m) => {
+        if (!vivo) return;
+        setTranca(() => m.Tranca);
+        setFalhou(false);
+      })
+      .catch(desistir);
     return () => {
       vivo = false;
       window.clearTimeout(t);
     };
   }, [precisa, Tranca]);
 
-  const fechado = precisa && Tranca !== null && !carregandoBase;
+  const pronta = precisa && !falhou && Tranca !== null && !carregandoBase;
+  // O final pode faltar, as portas não.
+  const simples = falhou && mostra === 'portas' && !olhando;
+  useEffect(() => {
+    if (simples) procurarVersao(); // o arquivo pode ter mudado de nome numa versão mais nova
+  }, [simples]);
+
+  const fechado = pronta || simples;
   useLayoutEffect(() => {
     if (!fechado) return;
     // Uma janela aberta do app ficaria por cima de tudo.
@@ -138,8 +154,9 @@ export function Portao({ children }: { children: ReactNode }) {
         )}
         {children}
       </div>
-      {(conferindo || (precisa && !fechado && conhecido)) && <div className="portao-escuro" />}
-      {fechado && Tranca && estado && (
+      {(conferindo || (precisa && !falhou && !pronta && conhecido)) && <div className="portao-escuro" />}
+      {simples && <TelaSimples />}
+      {pronta && Tranca && estado && (
         <Cerca aoQuebrar={() => setFalhou(true)}>
           <Tranca
             key={`${estado.rodada}-${olhando}`}
@@ -165,7 +182,18 @@ export function Portao({ children }: { children: ReactNode }) {
   );
 }
 
-/** Se o evento quebrar, some só ele. */
+/** O app fechado sem depender de nenhum arquivo a mais. */
+function TelaSimples() {
+  return (
+    <div className="portao-simples">
+      <p>HACKED BY CICADA 3301</p>
+      <p>The doors did not load on this device.</p>
+      <button type="button" onClick={() => window.location.reload()}>Try again</button>
+    </div>
+  );
+}
+
+/** Se a tela do evento quebrar, ela some e avisa o portão. */
 class Cerca extends Component<{ children: ReactNode; aoQuebrar: () => void }, { quebrou: boolean }> {
   state = { quebrou: false };
   static getDerivedStateFromError() {

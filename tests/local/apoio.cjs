@@ -40,7 +40,7 @@ function partesSP(d) {
 const novoContexto = (opcoes) => navegador.newContext(opcoes);
 
 async function novaPagina(perfil, rotulo) {
-  const ctx = await novoContexto({ ...perfil, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo', serviceWorkers: 'block' });
+  const ctx = await novoContexto({ serviceWorkers: 'block', ...perfil, locale: 'pt-BR', timezoneId: 'America/Sao_Paulo' });
   const page = await ctx.newPage();
   page.rotulo = rotulo;
   page.setDefaultTimeout(10000);
@@ -48,7 +48,7 @@ async function novaPagina(perfil, rotulo) {
   page.on('console', (m) => {
     if (m.type() !== 'error') return;
     if (/Failed to load resource/.test(m.text())) recursosComFalha.push(`[${rotulo}] ${m.text()} ${m.location()?.url ?? ''}`);
-    else erros.push(`[${rotulo}] console: ${m.text()}`);
+    else if (!m.text().includes('quebrou de propósito')) erros.push(`[${rotulo}] console: ${m.text()}`);
   });
   page.on('dialog', (d) => void d.accept());
   paginas.push(page);
